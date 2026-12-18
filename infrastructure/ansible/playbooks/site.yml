@@ -1,0 +1,7 @@
+---
+- name: Full KubeOps Node Bootstrap
+  ansible.builtin.import_playbook: 01_ubuntu_init.yml
+- ansible.builtin.import_playbook: 02_docker_setup.yml
+- ansible.builtin.import_playbook: 03_k3s_prereqs.yml
+- ansible.builtin.import_playbook: 04_nagios_nrpe_agent.yml
+- ansible.builtin.import_playbook: 05_app_dependencies.yml

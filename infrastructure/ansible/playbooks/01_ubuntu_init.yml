@@ -1,0 +1,6 @@
+---
+- name: Initialize Ubuntu Server & Base Packages
+  hosts: kubeops_nodes
+  become: true
+  roles:
+    - ubuntu_init

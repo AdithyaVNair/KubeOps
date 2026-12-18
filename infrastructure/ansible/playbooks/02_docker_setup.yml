@@ -1,0 +1,6 @@
+---
+- name: Install and Configure Docker Engine
+  hosts: kubeops_nodes
+  become: true
+  roles:
+    - docker

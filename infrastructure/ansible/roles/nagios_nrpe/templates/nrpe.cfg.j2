@@ -1,0 +1,18 @@
++log_facility=daemon
+pid_file=/run/nagios/nrpe.pid
+server_port={{ nrpe_port }}
+nrpe_user=nagios
+nrpe_group=nagios
+allowed_hosts={{ nagios_allowed_hosts }}
+dont_blame_nrpe=0
+allow_bash_command_substitution=0
+debug=0
+command_timeout=60
+connection_timeout=300
+
+# Predefined safe monitoring checks (no arbitrary command arguments)
+command[check_load]=/usr/lib/nagios/plugins/check_load -r -w 2.0,1.5,1.0 -c 4.0,3.0,2.0
+command[check_disk]=/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /
+command[check_mem]=/usr/lib/nagios/plugins/check_procs -w 250 -c 400
+command[check_docker]=/usr/lib/nagios/plugins/check_procs -c 1: -C dockerd
+command[check_k3s]=/usr/lib/nagios/plugins/check_procs -c 1: -C k3s-server

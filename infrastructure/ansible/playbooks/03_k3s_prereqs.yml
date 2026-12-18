@@ -1,0 +1,6 @@
+---
+- name: Prepare Kubernetes Prerequisites and Install K3s Node
+  hosts: kubeops_nodes
+  become: true
+  roles:
+    - k3s_node

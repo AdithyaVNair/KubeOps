@@ -1,0 +1,15 @@
+# Standalone Nagios Core container (independent from KubeOps web app)
+# Run with: docker compose -f monitoring/nagios/docker-compose.nagios.yml up -d
+services:
+  nagios:
+    image: jasonrivers/nagios:latest
+    container_name: kubeops-nagios
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./objects:/opt/nagios/etc/objects/kubeops:ro
+      - nagios_var:/opt/nagios/var
+
+volumes:
+  nagios_var:

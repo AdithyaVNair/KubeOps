@@ -1,0 +1,8 @@
+---
+kubeops_app_dir: /opt/kubeops
+timezone: UTC
+docker_log_max_size: "10m"
+docker_log_max_file: "3"
+k3s_version: "v1.30.6+k3s1"
+nagios_allowed_hosts: "127.0.0.1,::1"
+nrpe_port: 5666

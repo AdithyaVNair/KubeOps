@@ -1,0 +1,6 @@
+---
+- name: Install and Configure Nagios NRPE Monitoring Agent
+  hosts: kubeops_nodes
+  become: true
+  roles:
+    - nagios_nrpe

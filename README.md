@@ -1,105 +1,78 @@
 # KubeOps – Automated Kubernetes Infrastructure & Self-Healing Platform
 
-> **Automate. Orchestrate. Monitor. Recover.**
+**Automate → Provision → Configure → Deploy → Monitor → Recover**
 
-KubeOps is an enterprise-grade DevOps platform prototype that integrates **Kubernetes**, **Docker**, **Terraform**, **Ansible**, **Puppet**, **Nagios**, and **Jenkins** into a centralized, dark-themed control center.
-
----
-
-## 🌟 Key Features & Capabilities
-
-### 1. 🛡️ Autonomous Self-Healing Center (Core Showcase)
-Demonstrates the full closed-loop remediation workflow:
-1. **Pod Failure Injected**: An application pod encounters an unhandled runtime error (e.g., OOMKilled exit code 137, Liveness probe timeout, or Segfault).
-2. **Monitoring Detection**: Nagios synthetic probe detects connection refusal on port 8080.
-3. **Alert Dispatched**: AlertManager and EventBus broadcast a `CRITICAL` alert.
-4. **Kubelet & Controller Reconciliation**: Dead container is evicted and a zero-downtime replica is created.
-5. **Health Check Verification**: Readiness and liveness `/healthz` endpoints verify HTTP 200 OK.
-6. **System Restored**: Full SLA health is recovered, alert is cleared, and recovery is logged to the MTTR history with a celebration effect.
-- **Interactive Controls**: Click **"Simulate Pod Failure"** from the header or dedicated Self-Healing page to trigger this animated multi-stage workflow with real-time logs.
-
-### 2. 📊 Infrastructure Overview Dashboard
-- **Telemetry Counters**: Total Clusters (AWS EKS v1.29), 3 Active Worker Nodes, 24 Running Pods, Failed Pods count, 42% CPU, 68% Memory, and 95% Infrastructure Health score.
-- **Interactive Visualizations**: Real-time Area charts for CPU and Memory trends.
-- **Event Stream**: Filterable real-time event log aggregated from Kubernetes, Nagios, Jenkins, Terraform, Ansible, and Puppet.
-- **Active Alerts**: Dismissible alerts with severity indicators.
-
-### 3. ☸️ Kubernetes Cluster Management
-- **Node Fleet**: Status (Ready/Not Ready), CPU/RAM utilization bars, instance types (`m5.xlarge`), and pod capacity.
-- **Pod Management**: Interactive table with namespace filtering (`production`, `staging`, `kube-system`, `monitoring`), live logs viewer, YAML manifest inspector, restart pod, and delete pod actions.
-- **Deployments**: Desired vs. available replica scaling controls (`+` and `-`), rolling restart triggers, and YAML viewer.
-- **Namespaces & Services**: Complete ClusterIP, NodePort, and LoadBalancer mapping.
-
-### 4. 📜 Infrastructure Provisioning (Terraform IaC)
-- **Tracked Resources**: AWS VPC (`10.0.0.0/16`), Public/Private Subnets, Internet & NAT Gateways, EKS Cluster, and Worker Node Autoscaling Groups.
-- **Simulated Execution Terminal**: Interactive terminal running `terraform plan`, `terraform apply`, and `terraform destroy` with live streaming logs.
-- **Execution Plan Diff**: Formatted colored diff output (`+` create, `~` update, `-` destroy).
-- **HCL Configuration**: Syntax-highlighted `main.tf` inspector.
-
-### 5. ⚙️ Configuration Management (Ansible & Puppet)
-- **Ansible**:
-  - Playbook history: Node bootstrapping, CIS benchmark audit, NRPE agent deployment.
-  - Interactive "Run Playbook" simulation showing task-by-task execution (`ok`, `changed`, `failed`) and play recap.
-  - Managed host fleet table with IP, OS, and ping latencies.
-- **Puppet**:
-  - Continuous compliance score tracking (98.8%).
-  - Real-time catalog drift detection (e.g., unauthorized `/etc/security/limits.d` alteration).
-  - One-click **"Enforce Catalog (Fix Drift)"** action that restores 100% compliance.
-
-### 6. 🩺 Synthetic Monitoring (Nagios)
-- Host availability status (4/4 hosts UP).
-- Service checks matrix (HTTP `/healthz`, K8s API HTTPS, CPU Load, Memory, Disk Space, etcd health).
-- Color-coded badges for `OK`, `WARNING`, and `CRITICAL` states (dynamically turns CRITICAL during failure simulation).
-- Interactive synthetic re-check trigger and alert acknowledgement.
-
-### 7. 🚀 CI/CD Delivery Pipelines (Jenkins)
-- 5-stage declarative pipeline visualization:
-  1. **Source Code Checkout** (Git commit hash, branch)
-  2. **Build & Unit Tests** (Compilation)
-  3. **Docker Image Creation** (Container tagging)
-  4. **Automated Testing** (Integration tests)
-  5. **Kubernetes Deployment** (Rolling update rollout)
-- Console log inspector for each individual stage.
-- **"Trigger Build"** button that simulates stage progression in real-time.
-
-### 8. 🌐 Architecture Topology
-- Interactive component diagram illustrating the relationship between AWS Cloud, Terraform, Ansible, Puppet, Docker, Kubernetes, Jenkins, Nagios, Prometheus & Grafana, and the Self-Healing feedback loop.
-- Component inspection drawer detailing architectural role, inputs, outputs, and sample manifests.
-
-### 9. ⚡ Global Productivity Tools
-- **Command Palette (`Ctrl+K` or `⌘K`)**: Instant search and navigation across pods, nodes, playbooks, and commands.
-- **Cluster Switcher**: Multi-cluster selector (`prod-aws-us-east-1`, `staging-eu-west-1`).
-- **Notification Drawer**: Slide-over panel with active alerts and raw audit event stream.
+KubeOps is a modular, security-focused DevOps orchestration and self-healing platform built with **React + Axios**, **Django REST Framework**, **MySQL**, **Terraform**, **Ansible**, **Puppet**, **Docker**, **Kubernetes (K3s)**, **Nagios Core**, and **GitHub Actions**.
 
 ---
 
-## 🛠️ Technology Stack
+## Architecture Overview
 
-- **Framework**: React 19 + TypeScript
-- **Bundler**: Vite 8
-- **Styling**: Tailwind CSS
-- **Charts**: Recharts
-- **Icons**: Lucide React
-- **Celebration Effects**: Canvas Confetti
-- **Typography**: Inter & JetBrains Mono
+```text
+React Frontend (Axios + JWT)
+        ↓
+Django REST Framework (RBAC: ADMIN / DEVOPS / VIEWER + Audit Logs)
+        ↓
+Automation & Orchestration Layer (MySQL Persistent State)
+  ├── Terraform (Isolated Workspaces → AWS EC2 + Restricted SG)
+  ├── boto3 (AWS EC2 Inventory Sync)
+  ├── Ansible (SSH Bootstrapping: Ubuntu, Docker, K3s, NRPE)
+  ├── Puppet (Desired-State Enforcement + PuppetDB Sync)
+  ├── Docker SDK (Container Lifecycle, Logs, Sample App Build)
+  ├── Kubernetes Client (K3s Deployments, Scaling, Pod Self-Healing)
+  ├── Nagios Core (status.dat Parser + Incident Creation)
+  └── Recovery Engine (Predefined, Authorized Remediation Policies)
+```
 
 ---
 
-## 🚀 Getting Started
+## Repository Structure
 
-### 1. Install Dependencies
-```bash
-npm install
+```text
+kubeops/
+├── frontend/               # React + TypeScript + Axios control-center UI
+├── backend/                # Django + DRF modular apps & MySQL models
+├── infrastructure/
+│   ├── terraform/          # Cost-guarded single-node AWS EC2 + SG config
+│   ├── ansible/            # Roles & playbooks (ubuntu_init, docker, k3s, nrpe)
+│   ├── puppet/             # Desired-state manifests & kubeops_baseline module
+│   └── kubernetes/         # K3s Namespace, ConfigMap, Deployment (probes), Service
+├── monitoring/nagios/      # Nagios Core host/service/NRPE configs & Compose
+├── docker/                 # Dockerfiles (backend, frontend, sample-app)
+├── .github/workflows/      # GitHub Actions CI/CD pipeline
+├── docs/                   # Phase setup guides, API reference & demo script
+├── .env.example
+├── docker-compose.yml
+└── README.md
 ```
 
-### 2. Start Development Server
-```bash
-npm run dev
-```
+---
 
-### 3. Build for Production
-```bash
-npm run build
-npm run preview
-```
-Open [http://localhost:4173](http://localhost:4173) in your browser.
+## Quick Start (Local Development)
+
+1. Copy `.env.example` to `.env` and set `DJANGO_SECRET_KEY` and `DB_PASSWORD`.
+2. Start MySQL 8.0: `docker compose up -d mysql`
+3. Run backend migrations & server:
+   ```powershell
+   cd backend
+   .\.venv\Scripts\python.exe manage.py migrate
+   .\.venv\Scripts\python.exe manage.py createsuperuser
+   .\.venv\Scripts\python.exe manage.py runserver
+   ```
+4. Start frontend:
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+## Documentation
+- [Phase 1: Project Foundation](docs/PHASE_1_SETUP.md)
+- [Phase 2: AWS & Terraform](docs/PHASE_2_AWS_TERRAFORM.md)
+- [Phase 3: Ansible & Puppet](docs/PHASE_3_ANSIBLE_PUPPET.md)
+- [Phase 4: Docker Containerization](docs/PHASE_4_DOCKER.md)
+- [Phase 5: Kubernetes (K3s)](docs/PHASE_5_KUBERNETES_K3S.md)
+- [Phase 6: Nagios Monitoring](docs/PHASE_6_NAGIOS_MONITORING.md)
+- [Phase 7: Self-Healing & Recovery](docs/PHASE_7_SELF_HEALING_RECOVERY.md)
+- [REST API Reference](docs/API_REFERENCE.md)
+- [Interview Demo Guide](docs/INTERVIEW_DEMO_GUIDE.md)

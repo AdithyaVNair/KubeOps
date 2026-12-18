@@ -1,0 +1,3 @@
+[kubeops_nodes]
+# Replace with your Terraform-provisioned EC2 Public IP
+# kubeops-k3s-node-01 ansible_host=203.0.113.10 ansible_user=ubuntu ansible_ssh_private_key_file=/path/to/kubeops.pem

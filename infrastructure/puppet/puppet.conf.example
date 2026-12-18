@@ -1,0 +1,5 @@
+[main]
+certname = kubeops-k3s-node-01.internal
+server = puppet.kubeops.local
+environment = production
+runinterval = 30m
