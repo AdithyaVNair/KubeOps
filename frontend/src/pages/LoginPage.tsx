@@ -18,7 +18,11 @@ export const LoginPage: React.FC = () => {
     } catch (err: any) {
       const msg =
         err.response?.data?.detail ||
-        'Authentication failed. Verify your credentials and ensure the Django backend is running.';
+        (err.code === 'ECONNABORTED'
+          ? 'Backend request timed out (Render free tier may still be waking up — please retry in 10s).'
+          : err.message
+          ? `Cannot reach Django backend (${err.message}). Check VITE_API_BASE_URL and CORS_ALLOWED_ORIGINS.`
+          : 'Authentication failed. Verify your credentials and ensure the Django backend is running.');
       setError(msg);
     } finally {
       setSubmitting(false);
