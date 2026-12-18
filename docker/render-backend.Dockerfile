@@ -27,7 +27,8 @@ COPY backend/ /app/backend/
 COPY infrastructure/ /app/infrastructure/
 COPY monitoring/ /app/monitoring/
 
-RUN chmod +x /app/backend/render_start.sh \
+RUN sed -i 's/\r$//' /app/backend/render_start.sh \
+    && chmod +x /app/backend/render_start.sh \
     && cd /app/backend \
     && DB_ENGINE=sqlite DJANGO_SECRET_KEY=build-only-key python manage.py collectstatic --noinput
 
