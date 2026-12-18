@@ -7,14 +7,11 @@ databases:
 services:
   - type: web
     name: kubeops-backend
-    runtime: python
+    runtime: docker
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate --noinput && python manage.py ensure_admin && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    dockerfilePath: ./docker/render-backend.Dockerfile
+    dockerContext: .
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.12.7"
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DJANGO_DEBUG
@@ -30,6 +27,32 @@ services:
       - key: DJANGO_SUPERUSER_EMAIL
         sync: false
       - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # --- AWS & Terraform ---
+      - key: AWS_REGION
+        value: "us-east-1"
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: TERRAFORM_BIN
+        value: "terraform"
+      - key: TERRAFORM_WORK_DIR
+        value: "/app/infrastructure/terraform"
+      # --- Ansible & SSH ---
+      - key: ANSIBLE_DIR
+        value: "/app/infrastructure/ansible"
+      - key: SSH_PRIVATE_KEY_B64
+        sync: false
+      # --- Kubernetes (K3s) ---
+      - key: KUBECONFIG_B64
+        sync: false
+      # --- Puppet, Docker, Nagios (External Targets) ---
+      - key: PUPPETDB_URL
+        sync: false
+      - key: DOCKER_HOST
+        sync: false
+      - key: NAGIOS_STATUS_DAT_PATH
         sync: false
 
   - type: web

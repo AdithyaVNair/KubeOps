@@ -1,50 +1,33 @@
-# Deploying KubeOps (Frontend + Backend) on Render
+# Deploying KubeOps (Full Stack + DevOps Tooling) on Render
 
 `render.yaml` at the repository root configures:
 1. **`kubeops-db`**: Render PostgreSQL (Free plan).
-2. **`kubeops-backend`**: Django REST API + Gunicorn + WhiteNoise.
+2. **`kubeops-backend`**: Docker-based Web Service (`docker/render-backend.Dockerfile`) containing **Django + Gunicorn + WhiteNoise + Terraform CLI (`1.9.8`) + Ansible + OpenSSH**, plus all playbooks and manifests under `/app/infrastructure/` and `/app/monitoring/`.
 3. **`kubeops-frontend`**: React + Vite Static Site.
 
-> **Note:** Render Web Services do not have a local Docker socket or AWS/K3s/Nagios installed unless you connect external targets via `.env` (AWS credentials, K3s `KUBECONFIG_PATH`, etc.). Unconfigured integrations will display `unavailable` honestly.
+> **Important Architectural Note:** Render Web Services cannot run a local Docker daemon (`dockerd`), K3s cluster, or Nagios server *inside* the Render container. Instead, **Terraform** on Render provisions your **AWS EC2 Ubuntu instance**, **Ansible** on Render configures Docker/K3s/NRPE on that EC2 instance over SSH, and **Kubernetes / Docker / Puppet / Nagios** integrations connect remotely to your EC2 / external endpoints.
 
 ---
 
-## Method 1: One-Click Blueprint (`render.yaml`)
-1. Push your latest code to GitHub (`git add . && git commit -m "Add Render config" && git push origin main`).
-2. In **Render Dashboard → New → Blueprint**, select your `AdithyaVNair/KubeOps` repository.
-3. Render detects `render.yaml` and prompts for the `sync: false` variables:
-   - On **`kubeops-backend`**:
-     - `CORS_ALLOWED_ORIGINS`: `https://kubeops-frontend.onrender.com` *(replace with your actual frontend URL after creation)*
-     - `DJANGO_SUPERUSER_USERNAME`: `Adminportal` *(or your chosen admin username)*
-     - `DJANGO_SUPERUSER_EMAIL`: `admin@kubeops.local`
-     - `DJANGO_SUPERUSER_PASSWORD`: `<your-strong-password>`
-   - On **`kubeops-frontend`**:
-     - `VITE_API_BASE_URL`: `https://kubeops-backend.onrender.com/api` *(replace with your actual backend URL)*
+## Environment Variables to Fill In on `kubeops-backend`
+
+| Variable | Value / How to Get It |
+|---|---|
+| `CORS_ALLOWED_ORIGINS` | Exact frontend URL, e.g. `https://kubeops-frontend.onrender.com` (no trailing `/`) |
+| `DJANGO_SUPERUSER_USERNAME` | e.g. `Adminportal` |
+| `DJANGO_SUPERUSER_EMAIL` | e.g. `admin@kubeops.local` |
+| `DJANGO_SUPERUSER_PASSWORD` | Your strong admin password |
+| `AWS_REGION` | `us-east-1` (default) or your preferred AWS region |
+| `AWS_ACCESS_KEY_ID` | IAM user Access Key ID from AWS Console |
+| `AWS_SECRET_ACCESS_KEY` | IAM user Secret Access Key from AWS Console |
+| `SSH_PRIVATE_KEY_B64` | Base64-encoded `.pem` file (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\path\to\kubeops.pem"))`) |
+| `KUBECONFIG_B64` | Base64-encoded K3s `k3s.yaml` (after K3s is installed on EC2 and `127.0.0.1` is replaced with EC2 Public IP) |
+| `PUPPETDB_URL` | Optional URL to your PuppetDB server (e.g. `https://...`) |
+| `DOCKER_HOST` | Optional remote Docker endpoint (e.g. `tcp://<EC2_IP>:2375` if secured/tunneled) |
+| `NAGIOS_STATUS_DAT_PATH` | Optional path to `status.dat` if mounted/synced |
 
 ---
 
-## Method 2: Manual Setup (Exact Form Values)
-
-### A. Backend Web Service (`kubeops-backend`)
-- **Language / Runtime:** `Python 3`
-- **Root Directory:** `backend`
-- **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput`
-- **Start Command:** `python manage.py migrate --noinput && python manage.py ensure_admin && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
-- **Environment Variables:**
-  - `PYTHON_VERSION` = `3.12.7`
-  - `DJANGO_SECRET_KEY` = `<random-long-string>`
-  - `DJANGO_DEBUG` = `False`
-  - `DATABASE_URL` = `<Internal Database URL from Render PostgreSQL>`
-  - `CORS_ALLOWED_ORIGINS` = `https://<your-frontend-name>.onrender.com`
-  - `DJANGO_SUPERUSER_USERNAME` = `Adminportal`
-  - `DJANGO_SUPERUSER_EMAIL` = `admin@kubeops.local`
-  - `DJANGO_SUPERUSER_PASSWORD` = `<your-strong-password>`
-
-### B. Frontend Static Site (`kubeops-frontend`)
-- **Root Directory:** `frontend`
-- **Build Command:** `npm install && npm run build`
-- **Publish Directory:** `dist`
-- **Rewrite Rule (Redirects/Rewrites tab):**
-  - Source: `/*` → Destination: `/index.html` → Action: `Rewrite`
-- **Environment Variables:**
-  - `VITE_API_BASE_URL` = `https://<your-backend-name>.onrender.com/api`
+## Environment Variables on `kubeops-frontend`
+- `VITE_API_BASE_URL` = `https://<your-exact-backend-name>.onrender.com/api`
+*(After changing `VITE_API_BASE_URL`, click **Manual Deploy → Clear build cache & deploy** on `kubeops-frontend`.)*
