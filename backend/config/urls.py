@@ -1,7 +1,14 @@
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include
 
+
+def root_health(request):
+    return JsonResponse({'service': 'kubeops-backend', 'status': 'ok'})
+
+
 urlpatterns = [
+    path('', root_health, name='root-health'),
     path('admin/', admin.site.urls),
     path('api/accounts/', include('accounts.urls')),
     path('api/dashboard/', include('dashboard.urls')),
